@@ -26,3 +26,4 @@ Thumbs.db
 .idea/
 *.log
 e2e/.auth/
+.tools/
