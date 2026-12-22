@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Every worker replica: compose DNS returns one A record per container.
+  - job_name: pulse-worker
+    dns_sd_configs:
+      - names: [worker]
+        type: A
+        port: 9464
+        refresh_interval: 15s
+
+  - job_name: pulse-web
+    metrics_path: /api/metrics
+    static_configs:
+      - targets: ["web:3000"]
+
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8888"]
