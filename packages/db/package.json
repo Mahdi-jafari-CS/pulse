@@ -18,6 +18,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
     "@pulse/core": "workspace:*",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
