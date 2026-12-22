@@ -35,6 +35,17 @@ export async function startWorker(config: Config, logger: Logger): Promise<Pulse
   const queues = createQueues(redis, { prefix: config.QUEUE_PREFIX });
   const transports = createTransports({ smtpUrl: config.SMTP_URL, smtpFrom: config.SMTP_FROM });
 
+  // Fail fast (and clean up) when Postgres, Redis or the schema are not ready yet.
+  try {
+    await store.listMonitors();
+    await redis.ping();
+  } catch (error) {
+    await queues.close().catch(() => {});
+    redis.disconnect();
+    await database.close().catch(() => {});
+    throw error;
+  }
+
   const metrics = createWorkerMetrics({
     countOpenIncidents: () => store.countOpenIncidents(),
     queueCounts: async () => ({
