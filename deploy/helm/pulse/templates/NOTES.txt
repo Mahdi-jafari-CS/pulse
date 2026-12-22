@@ -1,0 +1,15 @@
+Pulse {{ .Chart.AppVersion }} is deploying as release "{{ .Release.Name }}".
+
+Watch the rollout:
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "pulse.fullname" . }}-web
+  kubectl -n {{ .Release.Namespace }} get jobs -l app.kubernetes.io/component=migrate
+
+{{- if .Values.ingress.enabled }}
+Open https://{{ .Values.ingress.host }}
+{{- else }}
+Open the app locally:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "pulse.fullname" . }}-web 3000:{{ .Values.web.service.port }}
+  then visit http://localhost:3000
+{{- end }}
+
+Worker metrics for Prometheus: service {{ include "pulse.fullname" . }}-worker-metrics, port {{ .Values.worker.metricsPort }}, path /metrics.

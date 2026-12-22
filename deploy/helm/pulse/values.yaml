@@ -1,0 +1,117 @@
+# Default values for the Pulse chart.
+
+image:
+  # Images are published to GHCR by the Docker workflow.
+  registry: ghcr.io/mahdi-jafari-cs
+  tag: "" # defaults to the chart appVersion
+  pullPolicy: IfNotPresent
+  web: pulse-web
+  worker: pulse-worker
+  migrate: pulse-migrate
+
+imagePullSecrets: []
+
+# Public URL of the web app, used for links in alerts and for Auth.js.
+publicUrl: http://localhost:3000
+
+config:
+  checkConcurrency: 25
+  alertConcurrency: 5
+  retryDelayMs: 2000
+  checkRetentionDays: 90
+  logLevel: info
+  showDemoLogin: false
+  # OTLP/HTTP endpoint for traces, e.g. http://otel-collector.observability:4318
+  otelExporterOtlpEndpoint: ""
+  smtpFrom: "Pulse <alerts@pulse.local>"
+
+# Secrets. Set existingSecret to use your own Secret with the keys
+# DATABASE_URL, REDIS_URL, AUTH_SECRET and optionally SMTP_URL, AUTH_GITHUB_ID, AUTH_GITHUB_SECRET.
+secrets:
+  existingSecret: ""
+  # Generated on first install when empty.
+  authSecret: ""
+  # Ignored when the bundled postgresql/redis are enabled.
+  databaseUrl: ""
+  redisUrl: ""
+  smtpUrl: ""
+  githubClientId: ""
+  githubClientSecret: ""
+
+web:
+  replicaCount: 2
+  resources:
+    requests: { cpu: 100m, memory: 192Mi }
+    limits: { memory: 512Mi }
+  service:
+    type: ClusterIP
+    port: 80
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+worker:
+  replicaCount: 2
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  metricsPort: 9464
+  podAnnotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "9464"
+    prometheus.io/path: /metrics
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+migrate:
+  # Seed the demo account after migrating (for demos and the CI smoke test).
+  seed: false
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: pulse.example.com
+  tls: []
+
+# Creates a ServiceMonitor for the Prometheus Operator.
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  labels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+# Single-instance Postgres and Redis for demos and CI. Use managed services in production.
+postgresql:
+  enabled: false
+  image: postgres:17-alpine
+  username: pulse
+  password: pulse
+  database: pulse
+  storage: 1Gi
+
+redis:
+  enabled: false
+  image: redis:7-alpine

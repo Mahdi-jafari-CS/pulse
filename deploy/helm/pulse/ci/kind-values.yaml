@@ -1,0 +1,21 @@
+# Values for the kind smoke test in CI: bundled Postgres/Redis, locally loaded images.
+image:
+  registry: pulse
+  tag: ci
+  pullPolicy: Never
+publicUrl: http://localhost:3000
+config:
+  showDemoLogin: true
+migrate:
+  seed: true
+web:
+  replicaCount: 1
+worker:
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 4
+postgresql:
+  enabled: true
+redis:
+  enabled: true

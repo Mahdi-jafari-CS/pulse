@@ -1,0 +1,41 @@
+# A new Job per release revision, so every upgrade applies pending migrations.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "pulse.fullname" . }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "pulse.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+spec:
+  backoffLimit: {{ .Values.migrate.backoffLimit }}
+  ttlSecondsAfterFinished: {{ .Values.migrate.ttlSecondsAfterFinished }}
+  template:
+    metadata:
+      labels: {{- include "pulse.selectorLabels" (dict "root" . "component" "migrate") | nindent 8 }}
+    spec:
+      restartPolicy: OnFailure
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "pulse.image" (dict "root" . "name" .Values.image.migrate) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if .Values.migrate.seed }}
+          command: ["sh", "-c", "node dist/migrate.js && node dist/seed.js --if-empty"]
+          {{- end }}
+          env:
+            {{- include "pulse.env" . | nindent 12 }}
+            - name: PULSE_SELF_URL
+              value: {{ printf "http://%s-web" (include "pulse.fullname" .) | quote }}
+            - name: SEED_DB_HOST
+              value: {{ printf "%s-postgresql" (include "pulse.fullname" .) | quote }}
+            - name: SEED_DB_PORT
+              value: "5432"
+            - name: SEED_REDIS_HOST
+              value: {{ printf "%s-redis" (include "pulse.fullname" .) | quote }}
+          securityContext: {{- toYaml .Values.securityContext | nindent 12 }}
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }

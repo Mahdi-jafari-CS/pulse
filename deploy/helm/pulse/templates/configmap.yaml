@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "pulse.fullname" . }}-config
+  labels: {{- include "pulse.labels" . | nindent 4 }}
+data:
+  PUBLIC_URL: {{ .Values.publicUrl | quote }}
+  AUTH_URL: {{ .Values.publicUrl | quote }}
+  PULSE_SELF_URL: {{ printf "http://%s-web" (include "pulse.fullname" .) | quote }}
+  CHECK_CONCURRENCY: {{ .Values.config.checkConcurrency | quote }}
+  ALERT_CONCURRENCY: {{ .Values.config.alertConcurrency | quote }}
+  RETRY_DELAY_MS: {{ .Values.config.retryDelayMs | quote }}
+  CHECK_RETENTION_DAYS: {{ .Values.config.checkRetentionDays | quote }}
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  SHOW_DEMO_LOGIN: {{ .Values.config.showDemoLogin | quote }}
+  SMTP_FROM: {{ .Values.config.smtpFrom | quote }}
+  METRICS_PORT: {{ .Values.worker.metricsPort | quote }}
+  OTEL_EXPORTER_OTLP_ENDPOINT: {{ .Values.config.otelExporterOtlpEndpoint | quote }}

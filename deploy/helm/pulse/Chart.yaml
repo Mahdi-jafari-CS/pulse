@@ -1,0 +1,11 @@
+apiVersion: v2
+name: pulse
+description: Uptime monitoring with public status pages (web, worker and migrations).
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords: [uptime, monitoring, status-page]
+home: https://github.com/Mahdi-jafari-CS/pulse
+sources: [https://github.com/Mahdi-jafari-CS/pulse]
+maintainers:
+  - name: Mahdi Jafari
