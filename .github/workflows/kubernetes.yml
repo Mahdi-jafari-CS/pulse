@@ -31,8 +31,7 @@ jobs:
         run: |
           for app in web:apps/web worker:apps/worker migrate:packages/db; do
             name="${app%%:*}"; dir="${app#*:}"
-            docker buildx build --load -f "$dir/Dockerfile" -t "pulse/pulse-$name:ci" \
-              --cache-from "type=gha,scope=pulse-$name" .
+            docker buildx build --load -f "$dir/Dockerfile" -t "pulse/pulse-$name:ci" .
           done
 
       - uses: helm/kind-action@v1
