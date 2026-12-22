@@ -25,3 +25,4 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 *.log
+e2e/.auth/
