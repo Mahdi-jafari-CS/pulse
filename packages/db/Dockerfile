@@ -2,7 +2,7 @@
 # Runs database migrations (and optionally the demo seed). Build from the repository root:
 #   docker build -f packages/db/Dockerfile .
 
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
 RUN npm install -g pnpm@11.9.0
 WORKDIR /repo
@@ -21,7 +21,7 @@ COPY packages/db packages/db
 # migrate.js and seed.js are bundled with all their dependencies.
 RUN pnpm --filter @pulse/db build
 
-FROM node:24-alpine AS runner
+FROM node:26-alpine AS runner
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build --chown=node:node /repo/packages/db/dist ./dist
