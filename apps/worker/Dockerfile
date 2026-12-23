@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Build from the repository root: docker build -f apps/worker/Dockerfile .
 
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
 RUN npm install -g pnpm@11.9.0
 WORKDIR /repo
@@ -24,7 +24,7 @@ RUN pnpm --filter @pulse/worker build \
   && pnpm --filter @pulse/worker deploy --prod --legacy /out \
   && cp -r apps/worker/dist /out/dist
 
-FROM node:24-alpine AS runner
+FROM node:26-alpine AS runner
 ENV NODE_ENV=production METRICS_PORT=9464
 WORKDIR /app
 COPY --from=build --chown=node:node /out ./
