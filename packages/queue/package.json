@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@pulse/core": "workspace:*",
-    "bullmq": "^6.9.0",
+    "bullmq": "^6.9.3",
     "ioredis": "^6.2.0"
   }
 }
